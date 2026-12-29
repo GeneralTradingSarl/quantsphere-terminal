@@ -17,10 +17,12 @@ from scipy.stats import norm
 
 from quantsphere import ENGINE_LABEL, ENGINE_NATIVE, core
 from quantsphere import backtest as qsbt
+from quantsphere import crowd as qscrowd
 from quantsphere import data as qsdata
 from quantsphere import models as qsmodels
 from quantsphere import optimize as qsopt
 from quantsphere import portfolio as qsport
+from ui.crowd import render_crowd
 from ui.docs import render_docs
 from ui.theme import (BLUE_GREEN_SCALE, C, PLOTLY_CONFIG, PURPLE_SCALE, inject_css,
                       render_header, style_fig, time_axis_controls)
@@ -142,6 +144,11 @@ if not ticker:
 )
 
 
+@st.cache_data(ttl=900, show_spinner=False)
+def cached_crowd(ticker_: str) -> dict:
+    return qscrowd.fetch_crowd(ticker_)
+
+
 @st.cache_data(ttl=3600, show_spinner=False)
 def cached_garch(ticker_: str, years_: int) -> dict:
     lr = qsdata.log_returns(cached_history(ticker_, years_)["Close"])
@@ -165,6 +172,8 @@ with tab_data:
         m4.metric("Skewness", f"{stats.skew:.3f}")
         m5.metric("Excess kurtosis", f"{stats.kurtosis:.2f}")
         m6.metric("VaR 95% (1d)", pct(stats.var_95_daily))
+        if qscrowd.api_key():
+            render_crowd(cached_crowd(ticker))
 
         rvol = qsdata.rolling_volatility(hist["Close"], 21)
         fig = make_subplots(rows=3, cols=1, shared_xaxes=True,

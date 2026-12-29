@@ -60,6 +60,14 @@ streamlit run app.py
 
 That's it — the platform boots on the NumPy engine everywhere (including Streamlit Community Cloud / Hugging Face Spaces). No API keys: market data is Yahoo Finance.
 
+### Crowd sentiment next to the price (optional)
+
+```bash
+ASSETFEED_API_KEY=your_key streamlit run app.py
+```
+
+With a key, the Market Data stage adds the [AssetFeed](https://assetfeed.com/market-data/api?utm_source=github&utm_medium=pr&utm_campaign=integrations&utm_content=quantsphere-terminal) Sentiment Index for the ticker: a 0-100 reading of public posts with the last 7 days as bars. It works for stocks, ETFs, coins (`BTC-USD`) and currency pairs (`EURUSD=X`). No model or backtest reads it, and it is not a trading signal. Readings are cached for 15 minutes and the latest day can be a day or two old. On a public deployment every visitor's lookup uses your key. On the free AssetFeed plan, history covers 7 days.
+
 ### Unlock the native C++ engine (optional, ~10× faster Monte Carlo)
 
 ```bash
